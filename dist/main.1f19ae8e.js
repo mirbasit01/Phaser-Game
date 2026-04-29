@@ -264765,21 +264765,61 @@ var Game = /*#__PURE__*/function (_Phaser$Scene) {
   }
   _inherits(Game, _Phaser$Scene);
   return _createClass(Game, [{
+    key: "init",
+    value: function init() {
+      this.paddingRightVelocity = new _phaser.default.Math.Vector2(0, 0);
+    }
+  }, {
     key: "preload",
     value: function preload() {}
   }, {
     key: "create",
     value: function create() {
-      var ball = this.add.circle(400, 250, 10, 0x00ff00, 1);
-      this.physics.add.existing(ball);
-      ball.body.setBounce(1, 1);
-      ball.body.setCollideWorldBounds(true, 1, 1);
-      ball.body.setVelocity(-200, 0);
-      var leftpaddd = this.add.rectangle(50, 250, 30, 100, 0x0000ff, 1);
-      this.physics.add.existing(leftpaddd, true);
-      // leftpaddd.body.setBounce(1, 1)
-
-      this.physics.add.collider(leftpaddd, ball);
+      this.ball = this.add.circle(400, 250, 10, 0x00ff00, 1);
+      this.physics.add.existing(this.ball);
+      this.ball.body.setBounce(1, 1);
+      this.ball.body.setCollideWorldBounds(true, 1, 1);
+      this.ball.body.setVelocity(_phaser.default.Math.Between(-200, 200), _phaser.default.Math.Between(-200, 200));
+      this.leftpaddd = this.add.rectangle(50, 250, 30, 100, 0x0000ff, 1);
+      this.physics.add.existing(this.leftpaddd, true);
+      this.rightpaddd = this.add.rectangle(750, 250, 30, 100, 0xff0000, 1);
+      this.physics.add.existing(this.rightpaddd, true);
+      this.physics.add.collider(this.leftpaddd, this.ball);
+      this.physics.add.collider(this.rightpaddd, this.ball);
+      this.cursors = this.input.keyboard.createCursorKeys();
+    }
+  }, {
+    key: "update",
+    value: function update() {
+      /** @type {Phaser.Types.Physics.Arcade.StaticBody} */
+      var body = this.leftpaddd.body;
+      if (this.cursors.up.isDown) {
+        this.leftpaddd.y -= 10;
+        body.updateFromGameObject();
+      } else if (this.cursors.down.isDown) {
+        this.leftpaddd.y += 10;
+        body.updateFromGameObject();
+      }
+      var deff = this.ball.y - this.rightpaddd.y;
+      if (Math.abs(deff) < 10) {
+        return;
+      }
+      var aispeed = 3;
+      if (deff < 0) {
+        // ball is above the right paddle
+        this.paddingRightVelocity.y = -aispeed;
+        if (this.paddingRightVelocity.y < -10) {
+          this.paddingRightVelocity.y = -10;
+        }
+      } else if (deff > 0) {
+        // ball is below the right paddle
+        this.paddingRightVelocity.y = aispeed;
+        if (this.paddingRightVelocity.y > 10) {
+          this.paddingRightVelocity.y = 10;
+        }
+      }
+      this.rightpaddd.y += this.paddingRightVelocity.y;
+      this.rightpaddd.body.updateFromGameObject();
     }
   }]);
 }(_phaser.default.Scene);
